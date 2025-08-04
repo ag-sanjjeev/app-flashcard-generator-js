@@ -1,0 +1,14 @@
+# Exclude .gitignore
+!.gitignore
+!.gitattributes
+
+# Cache
+/cache
+
+# Sass 
+*.map
+.sass-cache/
+
+# Ignore Thirdparty
+/thirdparty/
+thirdparty/*

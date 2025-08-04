@@ -1,0 +1,19 @@
+# Handle Text Files
+*.html -text -crlf eol=lf
+*.scss -text -crlf eol=lf
+*.css -text -crlf eol=lf
+*.js -text -crlf eol=lf
+*.json -text -crlf
+*.md -text -crlf 
+
+# Handle Binary Files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+
+# Ignore Files
+.idea/ export-ignore
+*.sublime-project export-ignore
+*.project export-ignore
+
