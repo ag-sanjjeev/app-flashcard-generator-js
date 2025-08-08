@@ -1,0 +1,11 @@
+.flashcard-wrapper, .template-option {
+  width: 200px;
+  height: 400px;
+  padding: 5px;
+}
+
+.flashcard {
+  position: relative;
+  transform-origin: top left;
+  transition: transform 0.2s ease-in-out;
+}

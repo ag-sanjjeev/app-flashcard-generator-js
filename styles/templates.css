@@ -1,0 +1,14 @@
+/* Template */
+.template-option {
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s ease-in-out;
+  margin-bottom: 1rem;
+}
+.template-option:hover {
+  border-color: #007bff;
+}
+.template-option.selected {
+  border-color: #28a745;
+  box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+}

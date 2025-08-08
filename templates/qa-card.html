@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Flashcards Generator</title>
+
+	<!-- Links -->
+	<link rel="stylesheet" type="text/css" href="../thirdparty/bootstrap/css/bootstrap.css" media="all">
+	<link rel="stylesheet" type="text/css" href="../thirdparty/fontawesome/css/all.css" media="all">
+
+	<!-- Flashcard Styles -->
+	<style type="text/css">
+		.flashcard.qa-card {
+      background-color: #43A047;
+      width: 900px;
+      height: 1600px;
+      padding: 80px 60px;
+    }
+    .flashcard.qa-card .element.topic {    	
+    	font-family: "Anek Tamil", sans-serif;
+      color: #F6F6E966;
+      font-size: 34px;
+      line-height: 1.4;
+      margin-bottom: 40px;
+    }
+    .flashcard.qa-card .element.question {
+    	font-family: "Anek Tamil", sans-serif;
+      color: #F6F6E9FF;
+      font-size: 55px;
+      line-height: 1.75;
+      text-align: start;
+      min-height: min(80vh, 720px);
+      margin-bottom: 40px;
+    }
+    .flashcard.qa-card .element.answer {
+    	font-family: "Anek Tamil", sans-serif;
+      color: #F6F6E9FF;
+      font-size: 55px;
+      font-weight: bold;
+      line-height: 1.75;
+      text-align: center;
+    }
+	</style>
+</head>
+<body>
+	<section class="container-fluid">
+		<div class="flashcard qa-card">
+			<div class="element topic">Unit/Topic Name</div>
+			<div class="d-flex flex-column">
+	      <div class="element question">This a sample Question?</div>
+	      <div class="element answer">The standard markup language for documents.</div>
+			</div>
+    </div>
+	</section>
+
+
+	<!-- Scripts -->
+	<script type="text/javascript" src="../thirdparty/js/jquery-3.6.0.min.js"></script>
+	<script type="text/javascript" src="../thirdparty/bootstrap/js/bootstrap.bundle.js"></script>
+	<!-- Open source libraries for image rendering and file downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</body>
+</html>

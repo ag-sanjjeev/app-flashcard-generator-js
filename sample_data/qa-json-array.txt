@@ -1,0 +1,52 @@
+[
+  {
+    "topic": "தமிழ் இலக்கியம்",
+    "question": "தமிழ் மொழியில் முதல் காப்பியம் எது?",
+    "answer": "சிலப்பதிகாரம்"
+  },
+  {
+    "topic": "Science",
+    "question": "What is the powerhouse of the cell?",
+    "answer": "Mitochondria"
+  },
+  {
+    "topic": "தமிழ் இலக்கணம்",
+    "question": "தமிழ் எழுத்துக்களின் வகைகள் யாவை?",
+    "answer": "உயிர் எழுத்து, மெய் எழுத்து, உயிர்மெய் எழுத்து"
+  },
+  {
+    "topic": "Science",
+    "question": "What is the chemical symbol for water?",
+    "answer": "H2O"
+  },
+  {
+    "topic": "தமிழ் இலக்கியம்",
+    "question": "திருக்குறளை இயற்றியவர் யார்?",
+    "answer": "திருவள்ளுவர்"
+  },
+  {
+    "topic": "Science",
+    "question": "What planet is known as the 'Red Planet'?",
+    "answer": "Mars"
+  },
+  {
+    "topic": "தமிழ் இலக்கணம்",
+    "question": "இலக்கணத்தின் ஐந்து பிரிவுகள் யாவை?",
+    "answer": "எழுத்து, சொல், பொருள், யாப்பு, அணி"
+  },
+  {
+    "topic": "Science",
+    "question": "What is the largest organ in the human body?",
+    "answer": "Skin"
+  },
+  {
+    "topic": "தமிழ் இலக்கியம்",
+    "question": "நான்காவது தமிழ் சங்கம் எங்கு நடைபெற்றது?",
+    "answer": "மதுரை"
+  },
+  {
+    "topic": "Science",
+    "question": "What gas do plants absorb from the atmosphere?",
+    "answer": "Carbon dioxide"
+  }
+]

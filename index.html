@@ -1,11 +1,378 @@
+<!-- /*
+ *  Flashcard Generator
+ *  
+ *  Copyright 2025 ag-sanjjeev               		
+ * 
+ *  The source code is licensed under  MIT-style 
+ *  License. The usage, permission and condition 
+ *  are applicable  to  this source code  as per 		
+ *  license.  That can be found in  LICENSE file
+ *  or at https://opensource.org/licenses/MIT.			
+ * 
+ */ -->
 <!DOCTYPE html>
 <html>
+<!-- The <head> section contains meta-information about the HTML document -->
 <head>
+	<!-- Specifies the character encoding for the document -->
 	<meta charset="utf-8">
+	<!-- Sets the viewport to make the page responsive on all devices -->
 	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<!-- Defines the title of the document, which appears in the browser tab -->
 	<title>Flashcards Generator</title>
+
+	<!-- External CSS Libraries -->
+	<!-- Links to Bootstrap for pre-defined styles and components -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.0.2/css/bootstrap.min.css" integrity="sha512-usVBAd66/NpVNfBge19gws2j6JZinnca12rAe2l+d+QkLU9fiG02O1X8Q6hepIpr/EYKZvKx/I9WsnujJuOmBA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<!-- <link rel="stylesheet" type="text/css" href="./thirdparty/bootstrap/css/bootstrap.css" media="all"> -->
+	<!-- Links to Font Awesome for a library of icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<!-- <link rel="stylesheet" type="text/css" href="./thirdparty/fontawesome/css/all.css" media="all"> -->
+
+	<!-- Custom Application Styles -->
+	<!-- Links to the main stylesheet for custom application styles -->
+	<link rel="stylesheet" type="text/css" href="./styles/main.css" media="all">
+	<!-- Links to a stylesheet specifically for flashcard templates -->
+	<link rel="stylesheet" type="text/css" href="./styles/templates.css" media="all">
 </head>
 <body>
-	
+	<!-- Main content section of the page -->
+	<section class="container-fluid">
+		<!-- Heading Badge -->
+  	<!-- A heading for the page, styled as a badge with a primary background, light text, centered, with margins and rounded corners -->
+  	<h2 class="bg-primary text-light text-center my-3 py-2 rounded">Flashcards Generator</h2>
+		
+		<!-- An accordion component for organizing different sections of the flashcard generator -->
+		<div class="accordion" id="flashcardAccordion">
+			<!-- Section for selecting a template -->
+		  <div class="accordion-item">
+		    <h4 class="accordion-header" id="templateSelection">
+		    	<!-- Button to collapse/expand the template selection pane -->
+		      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#templateSelectionCollapse" aria-expanded="true" aria-controls="templateSelectionCollapse">
+		        Select Template
+		      </button>
+		    </h4>
+		    <!-- The collapsible content area for the template selection -->
+		    <div id="templateSelectionCollapse" class="accordion-collapse collapse show" aria-labelledby="templateSelection" data-bs-parent="#flashcardAccordion" style="">
+		      <div class="accordion-body">
+		        <!-- Container where template options will be dynamically loaded by JavaScript -->
+		        <div id="template-container" class="d-flex flex-wrap gap-2"></div>
+		      </div>
+		    </div>
+		  </div>
+
+		  <!-- Section for customizing the template -->
+		  <div class="accordion-item">
+		    <h4 class="accordion-header" id="templateCustomization">
+		     	<!-- Button to collapse/expand the template customization pane -->
+      		<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#templateCustomizationCollapse" aria-expanded="false" aria-controls="templateCustomizationCollapse">
+		        Customize Template
+		      </button>
+		    </h4>
+		    <!-- The collapsible content area for customization and bulk data input -->
+    		<div id="templateCustomizationCollapse" class="accordion-collapse collapse" aria-labelledby="templateCustomization" data-bs-parent="#flashcardAccordion">
+		      <div class="accordion-body">
+		      	<!-- Container where the selected flashcard template is displayed for customization -->
+        		<div id="customization-container">Please select one of the <b>template</b></div>
+
+		      	<!-- Container for the customization and generation buttons. Hidden by default -->
+        		<div id="customizeCardBtn-container"  style="display: none;">
+		      		<!-- Button to open the detailed customization modal -->
+          		<button type="button" class="btn btn-primary w-100 mt-3" id="customizeCardBtn">Customize Card</button>
+		      		<hr>
+		      		<!-- Form for entering bulk JSON data to generate multiple flashcards -->
+          		<div class="mb-3">
+						    <label for="bulkDataInput" class="form-label">Bulk Data (JSON Array)</label>
+						    <textarea class="form-control" id="bulkDataInput" rows="5" placeholder='[{...}]'></textarea>
+						    <!-- Button to trigger the generation of flashcards from bulk data -->
+            		<button type="button" class="btn btn-success w-100 mt-2" id="generateFlashcardsBtn">Generate Flashcards</button>
+						  </div>
+		      	</div>
+		      </div>
+		    </div>
+		  </div>
+
+		  <!-- Section for previewing and downloading the generated flashcards -->
+		  <div class="accordion-item">
+		    <h4 class="accordion-header" id="previewAndDownload">
+		      <!-- Button to collapse/expand the preview and download pane -->
+      		<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#previewAndDownloadCollapse" aria-expanded="false" aria-controls="previewAndDownloadCollapse">
+		        Preview and Download
+		      </button>
+		    </h4>
+		    <!-- The collapsible content area for the flashcard gallery -->
+    		<div id="previewAndDownloadCollapse" class="accordion-collapse collapse" aria-labelledby="previewAndDownload" data-bs-parent="#flashcardAccordion">
+		      <div class="accordion-body">		      	
+		      	<!-- Container to hold the preview of generated flashcards -->
+        		<div id="preview-container" class="d-flex flex-wrap gap-2"></div>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+	</section>
+
+<!-- Model Popup For Customizing Flashcard -->
+<div class="modal fade" id="customizeCardModal" tabindex="-1" aria-labelledby="customizeCardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="customizeCardModalLabel">Customize Card</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="customizeCardForm">
+          <div class="mb-3">
+            <label for="cardBackgroundColor" class="form-label">Background Color</label>
+            <div class="input-group">
+              <input type="color" class="form-control form-control-color" id="cardBackgroundColor">
+              <input type="range" class="form-range" id="cardBackgroundColorAlpha" min="0" max="1" step="0.01" value="1">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="cardPadding" class="form-label">Internal Padding (px)</label>
+            <input type="number" class="form-control" id="cardPadding" step="1" min="0">
+          </div>
+          <div class="mb-3">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="cardWidth" class="form-label">Width (px)</label>
+                <input type="number" class="form-control" id="cardWidth" step="1" min="1">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="cardHeight" class="form-label">Height (px)</label>
+                <input type="number" class="form-control" id="cardHeight" step="1" min="1">
+              </div>
+            </div>
+          </div>
+          <hr>
+          <h6 class="mb-3">Border Settings</h6>
+          <div class="mb-3">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="cardBorderWidth" class="form-label">Width (px)</label>
+                <input type="number" class="form-control" id="cardBorderWidth" step="1" min="0">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="cardBorderRadius" class="form-label">Radius (px)</label>
+                <input type="number" class="form-control" id="cardBorderRadius" step="1" min="0">
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="cardBorderStyle" class="form-label">Style</label>
+            <select class="form-select" id="cardBorderStyle">
+              <option value="none">None</option>
+              <option value="solid">Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+              <option value="double">Double</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="cardBorderColor" class="form-label">Color</label>
+            <div class="input-group">
+              <input type="color" class="form-control form-control-color" id="cardBorderColor">
+              <input type="range" class="form-range" id="cardBorderColorAlpha" min="0" max="1" step="0.01" value="1">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer d-flex flex-wrap justify-content-between">
+        <button type="button" class="btn btn-secondary flex-grow-1 me-2" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary flex-grow-1 me-2" id="applyCardChangesBtn">Apply</button>
+        <button type="button" class="btn btn-danger flex-grow-1" id="resetCardBtn">Reset to Default</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Model Popup For Customizing Elements-->
+<div class="modal fade" id="customizeModal" tabindex="-1" aria-labelledby="customizeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="customizeModalLabel">Customize Element</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="customizeForm">
+				  <div class="mb-3">
+				    <label for="textContent" class="form-label">Text Content</label>
+				    <textarea class="form-control" id="textContent"></textarea>
+				  </div>
+				  <div class="mb-3">
+				    <label for="fontSize" class="form-label">Font Size (px)</label>
+				    <input type="number" class="form-control" id="fontSize" step="1" min="8">
+				  </div>
+				  <div class="mb-3">
+				    <label for="fontFamily" class="form-label">Font Family (Google Font)</label>
+				    <input type="text" class="form-control" id="fontFamily" placeholder="e.g., Roboto, Open Sans">
+				  </div>
+				  <div class="mb-3">
+				    <label for="lineHeight" class="form-label">Line Spacing (em)</label>
+				    <input type="number" class="form-control" id="lineHeight" step="0.1" min="0.5">
+				  </div>
+				  <div class="mb-3">
+				    <label for="letterSpacing" class="form-label">Letter Spacing (px)</label>
+				    <input type="number" class="form-control" id="letterSpacing" step="0.5">
+				  </div>
+				  <div class="mb-3">
+				    <label class="form-label d-block">Alignment</label>
+				    <div class="btn-group w-100" role="group">
+				      <input type="radio" class="btn-check" name="textAlign" id="textAlignLeft" autocomplete="off" value="left">
+				      <label class="btn btn-outline-primary" for="textAlignLeft"><i class="fas fa-align-left"></i></label>
+				      
+				      <input type="radio" class="btn-check" name="textAlign" id="textAlignCenter" autocomplete="off" value="center">
+				      <label class="btn btn-outline-primary" for="textAlignCenter"><i class="fas fa-align-center"></i></label>
+				      
+				      <input type="radio" class="btn-check" name="textAlign" id="textAlignRight" autocomplete="off" value="right">
+				      <label class="btn btn-outline-primary" for="textAlignRight"><i class="fas fa-align-right"></i></label>
+				      
+				      <input type="radio" class="btn-check" name="textAlign" id="textAlignJustify" autocomplete="off" value="justify">
+				      <label class="btn btn-outline-primary" for="textAlignJustify"><i class="fas fa-align-justify"></i></label>
+				    </div>
+				  </div>
+				  <div class="mb-3">
+				    <label class="form-label d-block">Format</label>
+				    <div class="btn-group w-100" role="group">
+				      <input type="checkbox" class="btn-check" id="fontWeightBold" autocomplete="off">
+				      <label class="btn btn-outline-primary" for="fontWeightBold"><i class="fas fa-bold"></i></label>
+				      
+				      <input type="checkbox" class="btn-check" id="fontStyleItalic" autocomplete="off">
+				      <label class="btn btn-outline-primary" for="fontStyleItalic"><i class="fas fa-italic"></i></label>
+				      
+				      <input type="checkbox" class="btn-check" id="textDecorationUnderline" autocomplete="off">
+				      <label class="btn btn-outline-primary" for="textDecorationUnderline"><i class="fas fa-underline"></i></label>
+				    </div>
+				  </div>
+				  <div class="mb-3">
+					  <label class="form-label">Padding (px)</label>
+					  <div class="row g-2">
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="paddingTop" placeholder="Top" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="paddingRight" placeholder="Right" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="paddingBottom" placeholder="Bottom" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="paddingLeft" placeholder="Left" step="1" min="0">
+					    </div>
+					  </div>
+					</div>
+
+					<div class="mb-3">
+					  <label class="form-label">Margin (px)</label>
+					  <div class="row g-2">
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="marginTop" placeholder="Top" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="marginRight" placeholder="Right" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="marginBottom" placeholder="Bottom" step="1" min="0">
+					    </div>
+					    <div class="col-3">
+					      <input type="number" class="form-control" id="marginLeft" placeholder="Left" step="1" min="0">
+					    </div>
+					  </div>
+					</div>
+				  <div class="mb-3">
+				    <label for="textColor" class="form-label">Text Color</label>
+				    <div class="input-group">
+				      <input type="text" class="form-control" id="textColor" placeholder="#000000">
+				      <input type="range" class="form-range" id="textColorAlpha" min="0" max="1" step="0.01" value="1">
+				    </div>
+				  </div>
+				  <div class="mb-3">
+				    <label for="backgroundColor" class="form-label">Background Color</label>
+				    <div class="input-group">
+				      <input type="text" class="form-control" id="backgroundColor" placeholder="#ffffff">
+				      <input type="range" class="form-range" id="backgroundColorAlpha" min="0" max="1" step="0.01" value="1">
+				    </div>
+				  </div>
+				</form>
+      </div>
+      <div class="modal-footer d-flex flex-wrap justify-content-between">
+			  <button type="button" class="btn btn-secondary flex-grow-1 me-2" data-bs-dismiss="modal">Close</button>
+			  <button type="button" class="btn btn-primary flex-grow-1 me-2" id="applyChangesBtn">Apply</button>
+			  <button type="button" class="btn btn-danger flex-grow-1" id="resetCustomizationBtn">Reset to Default</button>
+			</div>
+    </div>
+  </div>
+</div>
+
+<!-- Model Popup For download generated flashcards -->
+<div class="modal fade" id="downloadModal" tabindex="-1" aria-labelledby="downloadModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="downloadModalLabel">Download Flashcard(s)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6>File Format</h6>
+        <div class="btn-group w-100 mb-3" role="group" aria-label="File format">
+          <input type="radio" class="btn-check" name="fileType" id="fileTypePng" autocomplete="off" checked value="png">
+          <label class="btn btn-outline-primary" for="fileTypePng">PNG</label>
+          <input type="radio" class="btn-check" name="fileType" id="fileTypeJpeg" autocomplete="off" value="jpeg">
+          <label class="btn btn-outline-primary" for="fileTypeJpeg">JPEG</label>
+        </div>
+
+        <div class="mb-3">
+          <h6>File Name</h6>
+          <select class="form-select" id="fileNameSelect"></select>
+        </div>
+
+        <h6>Scaling</h6>
+        <div class="btn-group w-100 mb-2" role="group" aria-label="Scaling options">
+          <input type="radio" class="btn-check" name="scaling" id="scalingActual" autocomplete="off" checked value="actual">
+          <label class="btn btn-outline-primary" for="scalingActual">Actual Size</label>
+          <input type="radio" class="btn-check" name="scaling" id="scalingCustom" autocomplete="off" value="custom">
+          <label class="btn btn-outline-primary" for="scalingCustom">Custom Scale</label>
+        </div>
+        <div class="mb-3">
+          <label for="customScaleSlider" class="form-label d-block">Custom Scale: <span id="scaleValue">2x</span></label>
+          <input type="range" class="form-range" id="customScaleSlider" value="2" min="1" max="5" step="0.5" disabled>
+        </div>
+
+        <div class="mb-3" id="qualitySection" style="display: none;">
+          <label for="jpegQualitySlider" class="form-label d-block">JPEG Quality: <span id="qualityValue">0.9</span></label>
+          <input type="range" class="form-range" id="jpegQualitySlider" value="0.9" min="0.1" max="1" step="0.05">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="downloadSingleBtn">Download Single Card</button>
+        <button type="button" class="btn btn-success" id="downloadBulkBtn">Download All as ZIP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+	<!-- External Third-party Scripts -->
+	<!-- Jquery -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<!-- <script type="text/javascript" src="./thirdparty/js/jquery-3.6.0.min.js"></script> -->
+
+	<!-- Bootstrap Bundle Script -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.0.2/js/bootstrap.bundle.min.js" integrity="sha512-72WD92hLs7T5FAXn3vkNZflWG6pglUDDpm87TeQmfSg8KnrymL2G30R7as4FmTwhgu9H7eSzDCX3mjitSecKnw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<!-- <script type="text/javascript" src="./thirdparty/bootstrap/js/bootstrap.bundle.js"></script> -->
+
+	<!-- Open source libraries for image rendering and file downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script> -->
+  
+  <!-- Custom Scripts -->
+  <!-- Templates JSON Array Data-->
+  <script type="text/javascript" src="./scripts/templates.js"></script>
+  <!-- Functions and Helpers Script -->
+  <script type="text/javascript" src="./scripts/functions.js"></script>
+  <!-- Main Application Script -->
+  <script type="text/javascript" src="./scripts/main.js"></script>
 </body>
 </html>

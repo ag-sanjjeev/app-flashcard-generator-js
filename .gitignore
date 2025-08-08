@@ -9,6 +9,10 @@
 *.map
 .sass-cache/
 
+# Ignore References
+/references/
+references/*
+
 # Ignore Thirdparty
 /thirdparty/
 thirdparty/*
