@@ -9,3 +9,7 @@
   transform-origin: top left;
   transition: transform 0.2s ease-in-out;
 }
+
+#preview-container {
+  overflow-x: hidden;
+}

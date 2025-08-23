@@ -582,14 +582,10 @@ $(document).ready(function() {
               const content = await zip.generateAsync({
                   type: "blob"
               });
-              const link = document.createElement('a');
-              link.download = `flashcards_bulk.zip`;
-              link.href = URL.createObjectURL(content);
-              link.click();
-
-              // Clean up the temporary URL
-              URL.revokeObjectURL(link.href);
-              link.remove();
+              
+              // To save the Blob as a ZIP file using FileSaver.js 
+              const uniqueFileName = `flashcards_bulk_${Date.now()}.zip`;
+              saveAs(content, uniqueFileName);
           } catch (error) {
               console.error('Error generating ZIP file:', error);
               alert('Failed to create the ZIP file.');

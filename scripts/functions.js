@@ -176,7 +176,7 @@ function resetCustomization(templateId) {
 function fitIntoContainer($flashcard, $wrapper) {
   // Check if both the flashcard and wrapper elements exist. If not, log an error and exit.
   if ($flashcard.length === 0 || $wrapper.length === 0) {
-    console.error("The flashcard / wrapper could not be found.");
+    console.log("The flashcard / wrapper could not be found.");
     return;
   }  
   
