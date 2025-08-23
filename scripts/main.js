@@ -26,6 +26,7 @@
 // Global Variables
 let $currentFlashcard = null; // Stores a reference to the flashcard currently being customized.
 let $selectedFlashcard = null; // Stores a reference to the flashcard that is clicked in the preview gallery, typically for download.
+let isDownloadCancelled = false; // Global flag to control the download cancellation
 
 // Onload Event Listener
 $(document).ready(function() {
@@ -363,9 +364,23 @@ $(document).ready(function() {
 
   // Event listener for the Generate button
   $('#generateFlashcardsBtn').on('click', function() {
-    // When the button is clicked, call the function responsible for
-    // generating the flashcards from the customized template or bulk data.
-    generateFlashcards();
+    // This button will now only trigger the accordion to show/hide.
+    // The lazy loading logic is handled by the accordion's event listener below.
+  });
+
+  // Listener for the Bootstrap accordion 'shown' event
+  $('#previewAndDownloadCollapse').on('shown.bs.collapse', function() {
+      // Check if the flashcards have already been generated to prevent re-generation.
+      // We use a data attribute on the container as a flag.
+      if ($(this).data('flashcards-generated')) {
+          return; // Exit if cards are already there
+      }
+
+      // Call the function to generate the flashcards
+      generateFlashcards();
+
+      // Set the flag to true to indicate the cards have been generated
+      $(this).data('flashcards-generated', true);
   });
 
   // Event listener to show the modal and populate the dropdown
@@ -481,88 +496,116 @@ $(document).ready(function() {
 
   // --- Bulk Flashcard Download Function ---
   $('#downloadBulkBtn').on('click', async function() {
-    // Get all flashcard elements from the preview container
-    const $flashcards = $('#preview-container').find('.flashcard');
-    
-    // If there are no flashcards to download, show an alert and stop
-    if ($flashcards.length === 0) {
-      alert('No flashcards to download.');
-      return;
-    }
+      // Basic setup and validation
+      const $flashcards = $('#preview-container').find('.flashcard');
+      if ($flashcards.length === 0) {
+          alert('No flashcards to download.');
+          return;
+      }
 
-    // Get the selected file type (PNG or JPEG), scaling option, and JPEG quality
-    const fileType = $('input[name="fileType"]:checked').val();
-    const scaling = $('input[name="scaling"]:checked').val();
-    const quality = parseFloat($('#jpegQualitySlider').val()) || 0.9;
-    let scaleFactor = 1;
+      // Reset state and show the modal
+      isDownloadCancelled = false;
+      $('#progressModal').modal('show');
+      $('#cancelMessage').hide();
+      $('#cancelDownloadBtn').prop('disabled', false);
 
-    // Determine the scale factor based on user selection
-    if (scaling === 'custom') {
-      scaleFactor = parseFloat($('#customScaleSlider').val()) || 2;
-    } else {
-      // If not custom, use the default scale of 1
-      scaleFactor = 1; 
-    }
-    
-    // Initialize JSZip to create a ZIP file
-    const zip = new JSZip();
-    const promises = [];
-    const originalTransforms = [];
+      // Reset the progress bar for the new download
+      $('.progress-bar').css('width', '0%').attr('aria-valuenow', '0');
+      $('#progressInfo').text(`0 of ${$flashcards.length} flashcards processed.`);
 
-    // Set the base options for html2canvas
-    const html2canvasOptions = {
-      scale: scaleFactor,
-      allowTaint: true, // Allow tainting the canvas for cross-origin images
-      useCORS: true // Enable CORS for loading images
-    };
-    
-    // Conditionally set the background color to null for PNGs to ensure transparency
-    if (fileType === 'png') {
-      html2canvasOptions.backgroundColor = null;
-    }
+      $(this).prop('disabled', true); // Disable the main button
 
-    // Loop through each flashcard to generate an image
-    $flashcards.each(function(index) {
-      const $card = $(this);
-      
-      // Store the original CSS transform and temporarily remove it for an accurate capture
-      originalTransforms[index] = $card.css('transform');
-      $card.css('transform', 'none');
+      const fileType = $('input[name="fileType"]:checked').val();
+      const scaling = $('input[name="scaling"]:checked').val();
+      const quality = parseFloat($('#jpegQualitySlider').val()) || 0.9;
+      let scaleFactor = (scaling === 'custom') ? parseFloat($('#customScaleSlider').val()) || 2 : 1;
 
-      // Use html2canvas to render the flashcard as a canvas
-      const cardPromise = html2canvas($card[0], html2canvasOptions).then(canvas => {
-        let dataUrl;
-        
-        // Convert the canvas to a data URL, adjusting quality for JPEGs
-        if (fileType === 'jpeg') {
-          // Get the base64 part of the data URL for JPEGs
-          dataUrl = canvas.toDataURL(`image/${fileType}`, quality).split(';base64,')[1];
-        } else {
-          // Get the base64 part of the data URL for other file types like PNG
-          dataUrl = canvas.toDataURL(`image/${fileType}`).split(';base64,')[1];
-        }
-        
-        // Add the generated image to the ZIP file      
-        zip.file(`flashcard_${index + 1}.${fileType}`, dataUrl, {base64: true});
-        
-        // Restore the original CSS transform to the flashcard
-        $card.css('transform', originalTransforms[index]);
-      });
+      const zip = new JSZip();
+      const html2canvasOptions = {
+          scale: scaleFactor,
+          allowTaint: true,
+          useCORS: true,
+          backgroundColor: (fileType === 'png') ? null : undefined,
+      };
 
-      // Add the promise to an array to track all ongoing captures
-      promises.push(cardPromise);
-    });
+      // Sequential processing with a loop
+      for (let i = 0; i < $flashcards.length; i++) {
+          // Check the cancellation flag at the start of each loop iteration
+          if (isDownloadCancelled) {
+              console.log("Download cancelled by user.");
+              break; // Exit the loop
+          }
 
-    // Wait for all flashcards to be processed before generating and downloading the ZIP file
-    Promise.all(promises).then(() => {
-      zip.generateAsync({type: "blob"}).then(function(content) {
-        // Create a temporary link element to trigger the download
-        const link = document.createElement('a');
-        link.download = `flashcards_bulk.zip`;
-        link.href = URL.createObjectURL(content);
-        link.click();
-      });
-    });
+          const $card = $($flashcards[i]);
+          const originalTransform = $card.css('transform');
+          $card.css('transform', 'none');
+          let canvas;
+
+          // Update progress in the modal
+          const progress = ((i + 1) / $flashcards.length) * 100;
+          $('#progressInfo').text(`${i + 1} of ${$flashcards.length} flashcards processed.`);
+          $('.progress-bar').css('width', progress + '%').attr('aria-valuenow', progress);
+
+          try {
+              canvas = await html2canvas($card[0], html2canvasOptions);
+              let dataUrl;
+              if (fileType === 'jpeg') {
+                  dataUrl = canvas.toDataURL(`image/${fileType}`, quality).split(';base64,')[1];
+              } else {
+                  dataUrl = canvas.toDataURL(`image/${fileType}`).split(';base64,')[1];
+              }
+
+              zip.file(`flashcard_${i + 1}.${fileType}`, dataUrl, {
+                  base64: true
+              });
+
+          } catch (error) {
+              console.error('Error generating flashcard image:', error);
+              if (canvas) {
+                  canvas.remove();
+                  canvas = null;
+              }
+              continue; // Continue to the next card
+          } finally {
+              $card.css('transform', originalTransform);
+              if (canvas) {
+                  canvas.remove();
+                  canvas = null;
+              }
+          }
+      }
+
+      // After the loop, check if it was cancelled
+      if (!isDownloadCancelled) {
+          // Generate and download the ZIP file
+          try {
+              const content = await zip.generateAsync({
+                  type: "blob"
+              });
+              const link = document.createElement('a');
+              link.download = `flashcards_bulk.zip`;
+              link.href = URL.createObjectURL(content);
+              link.click();
+
+              // Clean up the temporary URL
+              URL.revokeObjectURL(link.href);
+              link.remove();
+          } catch (error) {
+              console.error('Error generating ZIP file:', error);
+              alert('Failed to create the ZIP file.');
+          }
+      }
+
+      // Final cleanup and button state reset
+      $('#progressModal').modal('hide');
+      $(this).prop('disabled', false); // Enable the main button
+  });
+
+  // Event listener for the "Cancel" button
+  $('#cancelDownloadBtn').on('click', function() {
+      isDownloadCancelled = true;
+      $(this).prop('disabled', true); // Disable the cancel button
+      $('#cancelMessage').show(); // Show a cancellation message
   });
 
 });

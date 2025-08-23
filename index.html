@@ -85,7 +85,7 @@
 						    <label for="bulkDataInput" class="form-label">Bulk Data (JSON Array)</label>
 						    <textarea class="form-control" id="bulkDataInput" rows="5" placeholder='[{...}]'></textarea>
 						    <!-- Button to trigger the generation of flashcards from bulk data -->
-            		<button type="button" class="btn btn-success w-100 mt-2" id="generateFlashcardsBtn">Generate Flashcards</button>
+            		<button type="button" class="btn btn-success w-100 mt-2" id="generateFlashcardsBtn" data-bs-toggle="collapse" data-bs-target="#previewAndDownloadCollapse" aria-expanded="false" aria-controls="previewAndDownloadCollapse">Generate Flashcards</button>
 						  </div>
 		      	</div>
 		      </div>
@@ -348,6 +348,27 @@
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="button" class="btn btn-primary" id="downloadSingleBtn">Download Single Card</button>
         <button type="button" class="btn btn-success" id="downloadBulkBtn">Download All as ZIP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Model Popup for download progression -->
+<div class="modal fade" id="progressModal" tabindex="-1" aria-labelledby="progressModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="progressModalLabel">Downloading Flashcards...</h5>
+      </div>
+      <div class="modal-body">
+        <div class="progress mb-3">
+          <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <p id="progressInfo">0 of 0 flashcards processed.</p>
+        <p class="text-danger" id="cancelMessage" style="display: none;">Cancelling download...</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="cancelDownloadBtn">Cancel Download</button>
       </div>
     </div>
   </div>

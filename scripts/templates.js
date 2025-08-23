@@ -52,40 +52,58 @@ const flashcardTemplates = [
         background-color: #43A047;
         width: 900px;
         height: 1600px;
-        padding: 80px 60px;
+        padding: 160px 100px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start; /* Important: Align items to the top to start */
       }
-      .flashcard.qa-card .element.topic {     
+
+      .flashcard.qa-card .top-content-wrapper {
+        /* This container takes up a controlled amount of space */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-grow: 0.5; /* Adjust this value to control the vertical space */
+      }
+
+      .flashcard.qa-card .element.topic {
         font-family: "Anek Tamil", sans-serif;
+        text-align: start;
         color: #F6F6E966;
-        font-size: 34px;
-        line-height: 1.4;
+        font-size: 28px;
+        line-height: 1.2;
         margin-bottom: 40px;
+        width: 100%;
       }
+
       .flashcard.qa-card .element.question {
         font-family: "Anek Tamil", sans-serif;
-        color: #F6F6E9FF;
-        font-size: 55px;
-        line-height: 1.75;
         text-align: start;
-        min-height: 90vmin;
-        margin-bottom: 40px;
+        color: #F6F6E9FF;
+        font-size: 44px;
+        line-height: 1.5;
+        min-height: auto;
+        width: 100%;
       }
+
       .flashcard.qa-card .element.answer {
         font-family: "Anek Tamil", sans-serif;
         color: #F6F6E9FF;
-        font-size: 55px;
         font-weight: bold;
-        line-height: 1.75;
+        font-size: 44px;
+        line-height: 1.5;
         text-align: center;
+        width: 100%;
       }
     `,
     design: `
       <div class="flashcard qa-card">
-        <div class="element topic" data-key="topic">Unit/Topic Name</div>
-        <div class="d-flex flex-column">
+        <div class="top-content-wrapper">
+          <div class="element topic" data-key="topic">Unit/Topic Name</div>
           <div class="element question" data-key="question">This a sample Question?</div>
-          <div class="element answer" data-key="answer">The standard markup language for documents.</div>
         </div>
+        <div class="element answer" data-key="answer">The standard markup language for documents.</div>
       </div>
     `
   }
